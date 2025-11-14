@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
@@ -19,6 +20,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.coffeeshops.CafeScreen
+import com.example.coffeeshops.CoffeeShopsTheme
+import com.example.coffeeshops.MainScreen
+import com.example.elsol.ElSolTheme
 import com.example.myphotos.MyPhotosTheme
 import com.example.myprojects.ui.theme.MyProjectsTheme
 
@@ -27,18 +38,29 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MyProjectsTheme {
-                Scaffold( modifier = Modifier.fillMaxSize() ) { innerPadding ->
-                    MyPhotosTheme(Modifier.padding(innerPadding))
+            val navController = rememberNavController()
+
+            Scaffold(
+
+            ) { innerPadding ->
+                val dummyModifier = Modifier.padding(innerPadding)
+
+                NavHost(navController = navController, startDestination = "MyPhotos") {
+                    composable("MyPhotos") {
+                        MyPhotosTheme()
+                    }
+                    composable("CoffeeShops") {
+                        CoffeeShopsTheme()
+                    }
+                    composable("ElSol") {
+                        ElSolTheme()
+                    }
                 }
             }
+
+            CoffeeShopsTheme()
         }
     }
-}
-
-@Composable
-fun Test(){
-    Text(text="Hola")
 }
 
 data class NavigationItem(
@@ -66,7 +88,7 @@ val items = listOf(
 )
 
 @Composable
-fun BottomNavigationBar(){
+fun BottomNavigationBar(navController: NavHostController){
     NavigationBar {
         items.forEach { i ->
             NavigationBarItem(
@@ -78,7 +100,9 @@ fun BottomNavigationBar(){
                 },
                 label = {Text(i.text)},
                 selected = false,
-                onClick = {}
+                onClick = {
+                    navController.navigate(i.route)
+                }
             )
         }
     }
